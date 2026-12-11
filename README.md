@@ -56,4 +56,75 @@
 # Cadeau
 
 [css-wrapped-2026](https://chrome.dev/css-wrapped-2026)
+
 # Santa-Secret
+
+---
+
+# Réalisation — « Santa Secret, Maison du Père Noël Secret »
+
+Direction artistique : affiche d'hiver de grand magasin. Lettrage gouache déformé
+(Bagel Fat One + filtre SVG « papier découpé ») pour les titres, les boutons et les prénoms ;
+Syne (grotesque dessinée pour un centre d'art parisien) pour le texte. Bordeaux / vermillon
+sur papier crème. Silhouettes générées puis détourées, utilisées comme masques CSS pour suivre
+les tokens de couleur.
+
+## Lancer le projet
+
+```bash
+npm install
+npm run dev      # développement
+npm run build    # build de production (dist/)
+npm run format   # Prettier (+ tri des classes Tailwind)
+```
+
+## Stack
+
+React 19 · Vite · Tailwind CSS v4 · Motion (`motion/react`) · Prettier
+
+## Architecture
+
+```
+src/
+├── App.jsx                     # état global + choix de l'écran
+├── styles/global.css           # tokens (@theme), @layer base / components, @utility
+├── state/santaReducer.js       # toute la logique métier (actions)
+├── hooks/                      # usePersistentReducer (localStorage), useBodyScrollLock
+├── lib/
+│   ├── draw.js                 # algorithme de tirage (dérangement équitable)
+│   ├── guests.js               # validation (vide, doublon casse/accents), formatage
+│   └── random.js, cx.js
+├── data/                       # ressorts/courbes Motion partagés, silhouettes
+├── components/
+│   ├── ui/                     # Button, Lettering, FitText, Dialog, ConfirmDialog
+│   ├── layout/                 # SiteHeader, SiteFooter, Screen, Curtain
+│   └── graphics/               # CutoutFilter (SVG), Cutout (silhouette masquée)
+└── features/
+    ├── landing/                # Écran 1 : affiche HO HO HO!, vitrine, bandeau « Chut ! »
+    ├── guests/                 # Écran 2 : saisie des invités
+    └── draw/                   # Écran 3 : tirage, carte à retourner, récapitulatif
+```
+
+## Design system
+
+- **Primitives** (`--color-oxblood-800`, `--color-paper-100`…) déclarées dans `@theme`,
+  jamais utilisées directement dans les composants.
+- **Tokens sémantiques** (`surface`, `ink`, `brand`, `accent`, `line`, `danger`…) dans
+  `@theme inline` : ce sont eux que consomment les classes (`bg-surface`, `text-brand`).
+- Composants CSS (`.btn`, `.field`, `.paper`, `.lettering`, `.label`, `.lead`) dans
+  `@layer components` via `@apply`. Toutes les tailles en `rem`.
+- Utilitaire `text-fit` + `@container` : les prénoms longs rétrécissent puis passent à la
+  ligne au lieu de déborder (cartes, listes, récapitulatif).
+- Mobile-first : styles de base pour le téléphone, `md:` (tablette) puis `lg:` (desktop).
+- HTML sémantique uniquement (`header`, `main`, `section`, `article`, `figure`, `ol/ul`,
+  `form`, `fieldset`, `dialog`…), modales sur l'élément natif `<dialog>`.
+
+## Fonctionnalités
+
+- Validation : champ vide refusé, doublons refusés (casse **et** accents ignorés),
+  ajout par `Entrée` ou bouton, message d'erreur annoncé aux lecteurs d'écran.
+- Tirage bloqué sous 3 invités ; personne ne se tire lui-même.
+- Parcours anti-spoiler : écran plein, carte à retourner, validation du tour.
+- Récapitulatif organisateur protégé par une confirmation.
+- Sauvegarde `localStorage` (liste, tirage, tours déjà révélés).
+- `prefers-reduced-motion` respecté (`MotionConfig reducedMotion="user"`).
