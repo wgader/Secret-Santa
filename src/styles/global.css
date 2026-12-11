@@ -1,0 +1,219 @@
+/* ==========================================================================
+   Santa Secret — Design system
+   1. Fonts      2. Tokens (primitives → sémantiques)
+   3. Base       4. Composants (@layer components)   5. Utilitaires
+   Toutes les tailles sont en rem. Mobile-first : les breakpoints n'ajoutent
+   que ce qui change à partir de la tablette (md) puis du desktop (lg).
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+/* Bagel Fat One : le lettrage d'affiche. Syne : tout le reste (texte, boutons). */
+@import '@fontsource/bagel-fat-one/latin-400.css';
+@import '@fontsource-variable/syne';
+
+/* --------------------------------------------------------------------------
+   2a. Primitives : la palette brute. On ne les utilise jamais directement
+   dans les composants, uniquement via les tokens sémantiques.
+   -------------------------------------------------------------------------- */
+@theme {
+  --color-*: initial;
+
+  --color-paper-50: #f7f4f0;
+  --color-paper-100: #eeeae6;
+  --color-paper-200: #e2dcd4;
+  --color-paper-300: #cfc6bb;
+
+  --color-oxblood-800: #7b0a06;
+  --color-oxblood-900: #4e0603;
+
+  --color-vermilion-500: #c8301f;
+  --color-vermilion-600: #b8241c;
+
+  --color-ink-900: #1d0f0d;
+  --color-ink-700: #5a4844;
+
+  --color-transparent: transparent;
+
+  --font-display: 'Bagel Fat One', 'Arial Black', sans-serif;
+  --font-sans: 'Syne Variable', system-ui, sans-serif;
+
+  /* Échelle display fluide (rem + vw, bornée) */
+  --text-mega: clamp(6rem, 51vw, 18rem);
+  --text-mega--line-height: 0.8;
+  --text-huge: clamp(4rem, 21vw, 8.5rem);
+  --text-huge--line-height: 0.86;
+  --text-title: clamp(3.5rem, 16.5vw, 8rem);
+  --text-title--line-height: 0.86;
+
+  /* Rayons « découpe papier » : volontairement asymétriques */
+  --radius-cut: 1.1rem 0.6rem 1.3rem 0.5rem / 0.7rem 1.2rem 0.6rem 1.1rem;
+  --radius-cut-alt: 0.6rem 1.3rem 0.5rem 1.2rem / 1.1rem 0.6rem 1.2rem 0.7rem;
+
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+}
+
+/* --------------------------------------------------------------------------
+   2b. Tokens sémantiques : ce que les composants consomment.
+   Changer de thème = remapper ces lignes, rien d'autre.
+   -------------------------------------------------------------------------- */
+@theme inline {
+  --color-surface: var(--color-paper-100);
+  --color-surface-raised: var(--color-paper-50);
+  --color-surface-sunken: var(--color-paper-200);
+
+  --color-ink: var(--color-ink-900);
+  --color-ink-muted: var(--color-ink-700);
+  --color-ink-faint: var(--color-paper-300);
+  --color-ink-inverse: var(--color-paper-100);
+
+  --color-brand: var(--color-oxblood-800);
+  --color-brand-strong: var(--color-oxblood-900);
+  --color-accent: var(--color-vermilion-600);
+  --color-accent-hover: var(--color-vermilion-500);
+
+  --color-line: var(--color-oxblood-800);
+  --color-line-soft: var(--color-paper-300);
+
+  --color-danger: var(--color-vermilion-600);
+  --color-focus: var(--color-vermilion-500);
+}
+
+/* --------------------------------------------------------------------------
+   3. Base
+   -------------------------------------------------------------------------- */
+@layer base {
+  html {
+    @apply bg-surface text-ink antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-dvh font-sans text-base leading-normal font-medium;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    @apply bg-brand text-ink-inverse;
+  }
+
+  :focus-visible {
+    @apply outline-[0.1875rem] outline-offset-[0.1875rem] outline-focus;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Composants réutilisables
+   -------------------------------------------------------------------------- */
+@layer components {
+  /* Gabarit de page : gouttières mobiles puis largeur max */
+  .shell {
+    @apply mx-auto w-full max-w-[80rem] px-5 md:px-10 lg:px-14;
+  }
+
+  /* Lettrage déformé : police ronde + filtre SVG #cutout (voir CutoutFilter) */
+  .lettering {
+    @apply font-display text-brand uppercase;
+    filter: url('#cutout');
+    font-kerning: none;
+    letter-spacing: 0.01em;
+  }
+
+  /* Petit intitulé (« Tour de », « Vous offrez à ») */
+  .label {
+    @apply font-sans text-xs font-bold tracking-[0.08em] uppercase md:text-sm;
+  }
+
+  /* Texte d'accroche, grotesque large */
+  .lead {
+    @apply font-sans text-[1.375rem] leading-[1.15] font-semibold tracking-[-0.01em] md:text-[1.75rem];
+  }
+
+  /* Boutons : lettrage d'affiche, bords découpés au ciseau (#cutout-soft) */
+  .btn {
+    @apply inline-flex min-h-14 items-center justify-center gap-3 px-7 pt-1 font-display text-lg whitespace-nowrap uppercase transition-colors duration-200 select-none disabled:cursor-not-allowed md:text-xl;
+    border-radius: var(--radius-cut);
+    filter: url('#cutout-soft');
+  }
+
+  .btn-primary {
+    @apply bg-brand text-ink-inverse hover:bg-accent disabled:bg-ink-faint disabled:text-surface;
+  }
+
+  .btn-ghost {
+    @apply border-[0.1875rem] border-brand text-brand hover:bg-brand hover:text-ink-inverse;
+  }
+
+  .btn-inverse {
+    @apply bg-surface text-brand hover:bg-surface-sunken;
+  }
+
+  .btn-link {
+    @apply inline-flex items-center gap-2 font-sans font-bold text-brand underline decoration-2 underline-offset-[0.35rem] hover:text-accent;
+  }
+
+  /* Champ de saisie : un trait, pas de boîte */
+  .field {
+    @apply w-full border-0 border-b-[0.1875rem] border-line bg-transparent py-3 font-sans text-[1.75rem] leading-none font-bold text-ink placeholder:text-ink-faint focus:outline-none md:text-[2.25rem];
+  }
+
+  /* Pièce en papier découpé (cartes, étiquettes) */
+  .paper {
+    @apply bg-surface-raised;
+    border-radius: var(--radius-cut);
+  }
+
+  .paper-alt {
+    border-radius: var(--radius-cut-alt);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Utilitaires maison
+   -------------------------------------------------------------------------- */
+@utility silhouette {
+  /* Les images générées sont des masques : la couleur vient du token. */
+  background-color: currentColor;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+}
+
+@utility text-fit {
+  /* Taille qui s'adapte à la largeur du conteneur (@container) et au nombre
+     de lettres (--chars) : un prénom long rétrécit au lieu de déborder. */
+  font-size: clamp(
+    var(--fit-min, 1.125rem),
+    calc(100cqi / (var(--chars) * 0.78)),
+    var(--fit-max, 4.5rem)
+  );
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+@utility perspective-card {
+  perspective: 75rem;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility grain {
+  /* Léger grain papier, uniquement sur les grands aplats */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
