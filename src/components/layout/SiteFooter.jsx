@@ -16,7 +16,7 @@ export function SiteFooter() {
         lines={['Joyeux', 'Noël']}
         trigger="inView"
         wobble={1.2}
-        className="-mb-[0.32em] pt-3 text-center text-[clamp(5rem,22vw,20rem)] leading-[0.78]"
+        className="-mb-[0.08em] pt-3 text-center text-[clamp(5rem,22vw,20rem)] leading-[0.85]"
       />
     </footer>
   );
