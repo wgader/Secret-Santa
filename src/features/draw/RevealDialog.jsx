@@ -13,9 +13,11 @@ import { RevealCard } from './RevealCard';
  */
 export function RevealDialog({ giver, receiver, onDone, onCancel }) {
   const [flipped, setFlipped] = useState(false);
+  // Vu au moins une fois : la carte peut ensuite être retournée à volonté.
+  const [seen, setSeen] = useState(false);
 
   // Fermer après avoir vu = tour validé ; fermer avant = simple annulation.
-  const close = () => (flipped ? onDone(giver.id) : onCancel());
+  const close = () => (seen ? onDone(giver.id) : onCancel());
 
   return (
     <Dialog
@@ -41,7 +43,7 @@ export function RevealDialog({ giver, receiver, onDone, onCancel }) {
               Révélation pour {giver.name}
             </span>
           </span>
-          {!flipped && (
+          {!seen && (
             <Button
               variant="link"
               onClick={close}
@@ -54,13 +56,17 @@ export function RevealDialog({ giver, receiver, onDone, onCancel }) {
 
         <RevealCard
           flipped={flipped}
+          seen={seen}
           receiverName={receiver.name}
-          onFlip={() => setFlipped(true)}
+          onFlip={() => {
+            setFlipped((value) => !value);
+            setSeen(true);
+          }}
         />
 
         <footer className="flex flex-col items-center gap-4 text-center">
           <AnimatePresence mode="wait" initial={false}>
-            {flipped ? (
+            {seen ? (
               <motion.span
                 key="after"
                 className="flex w-full flex-col items-center gap-4"
