@@ -63,6 +63,16 @@
 
 # Réalisation — « Santa Secret, Maison du Père Noël Secret »
 
+**Démo en ligne : [secret-santa-two-sage.vercel.app](https://secret-santa-two-sage.vercel.app)**
+(déployée sur Vercel à chaque push sur `main`)
+
+| Accueil (mobile)                                           | Saisie des invités                                         | Révélation                                                 | Récapitulatif protégé                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ![Accueil sur mobile](docs/screenshots/mobile-accueil.png) | ![Saisie des invités](docs/screenshots/mobile-invites.png) | ![Carte retournée](docs/screenshots/mobile-revelation.png) | ![Récapitulatif organisateur](docs/screenshots/mobile-recapitulatif.png) |
+
+![Accueil sur ordinateur](docs/screenshots/desktop-accueil.png)
+![Écran de tirage sur ordinateur](docs/screenshots/desktop-tirage.png)
+
 Direction artistique : affiche d'hiver de grand magasin. Lettrage gouache déformé
 (Bagel Fat One + filtre SVG « papier découpé ») pour les titres, les boutons et les prénoms ;
 Syne (grotesque dessinée pour un centre d'art parisien) pour le texte. Bordeaux / vermillon
@@ -75,12 +85,14 @@ les tokens de couleur.
 npm install
 npm run dev      # développement
 npm run build    # build de production (dist/)
+npm test         # tests unitaires (Vitest)
+npm run lint     # ESLint (règles React Hooks incluses)
 npm run format   # Prettier (+ tri des classes Tailwind)
 ```
 
 ## Stack
 
-React 19 · Vite · Tailwind CSS v4 · Motion (`motion/react`) · Prettier
+React 19 · Vite · Tailwind CSS v4 · Motion (`motion/react`) · Vitest · ESLint · Prettier
 
 ## Architecture
 
@@ -97,7 +109,7 @@ src/
 │   └── random.js, cx.js
 ├── data/                       # ressorts/courbes Motion partagés, silhouettes
 ├── components/
-│   ├── ui/                     # Button, Lettering, FitText, Dialog, ConfirmDialog
+│   ├── ui/                     # Button, Lettering, FitText, Dialog, ConfirmDialog, Notice
 │   ├── layout/                 # SiteHeader, SiteFooter, Screen, PageLoader
 │   └── graphics/               # CutoutFilter (SVG), Cutout (silhouette masquée),
 │                               # Decor (neige, boules, étincelles, tampon — en SVG)
@@ -134,9 +146,24 @@ src/
 - Tirage bloqué sous 3 invités ; personne ne se tire lui-même.
 - Parcours anti-spoiler : écran plein, carte à retourner, validation du tour.
 - Récapitulatif organisateur protégé par une confirmation.
+- « Refaire le tirage » confirme par un message (annoncé aux lecteurs d'écran) que
+  chacun doit revoir sa carte.
+- « Nouvelle partie » (écran de tirage et accueil) efface tout, après confirmation.
 - Sauvegarde `localStorage` (liste, tirage, tours déjà révélés).
 - `prefers-reduced-motion` respecté (`MotionConfig reducedMotion="user"` et boucles CSS
   coupées).
+
+## Tests
+
+`npm test` lance 19 tests Vitest sur la logique pure, sans navigateur :
+
+- `lib/draw.test.js` : personne ne se tire soi-même (500 tirages de 3 à 12 invités),
+  chacun donne et reçoit exactement un cadeau, refus sous 3 invités, filet de sécurité
+  quand le hasard ne permute rien.
+- `lib/guests.test.js` : champ vide, doublons (casse, accents, espaces), longueur max,
+  mise en forme des prénoms.
+- `state/santaReducer.test.js` : ajout, tirage, modification qui annule le tirage,
+  révélation comptée une seule fois, nouveau tirage, nouvelle partie.
 
 ## Animations
 
