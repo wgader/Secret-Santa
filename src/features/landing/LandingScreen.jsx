@@ -1,6 +1,8 @@
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useState } from 'react';
 import { Screen } from '../../components/layout/Screen';
 import { Button } from '../../components/ui/Button';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Bauble, Snowfall, Sparkle, Stamp } from '../../components/graphics/Decor';
 import { riseIn } from '../../data/motion';
 import { useScreenDelay } from '../../hooks/useScreenDelay';
@@ -9,9 +11,10 @@ import { Hush } from './Hush';
 import { Vitrine } from './Vitrine';
 
 /** Écran 1 — Accueil : l'affiche, la vitrine des trois gestes, le bandeau « Chut ! ». */
-export function LandingScreen({ hasSession, onStart }) {
+export function LandingScreen({ hasSession, onStart, onReset }) {
   const ctaLabel = hasSession ? 'Reprendre la partie' : 'Organiser le tirage';
   const delay = useScreenDelay();
+  const [confirmReset, setConfirmReset] = useState(false);
 
   return (
     <Screen contained={false}>
@@ -62,9 +65,19 @@ export function LandingScreen({ hasSession, onStart }) {
           >
             {ctaLabel}
           </Button>
-          <small className="label text-center text-ink-muted md:text-left">
-            Trois invités minimum
-          </small>
+          {hasSession ? (
+            <Button
+              variant="link"
+              onClick={() => setConfirmReset(true)}
+              className="self-center md:self-auto"
+            >
+              Nouvelle partie
+            </Button>
+          ) : (
+            <small className="label text-center text-ink-muted md:text-left">
+              Trois invités minimum
+            </small>
+          )}
         </motion.p>
 
         <Sparkle className="bottom-[34%] left-[3%] size-5 text-accent lg:bottom-[18%]" />
@@ -81,6 +94,23 @@ export function LandingScreen({ hasSession, onStart }) {
 
       <Vitrine />
       <Hush ctaLabel={ctaLabel} onStart={onStart} />
+
+      <AnimatePresence>
+        {confirmReset && (
+          <ConfirmDialog
+            kicker="Nouvelle partie"
+            title="On repart de zéro ?"
+            confirmLabel="Tout effacer"
+            onConfirm={() => {
+              setConfirmReset(false);
+              onReset();
+            }}
+            onClose={() => setConfirmReset(false)}
+          >
+            La liste des invités et le tirage en cours seront effacés de ce téléphone.
+          </ConfirmDialog>
+        )}
+      </AnimatePresence>
     </Screen>
   );
 }

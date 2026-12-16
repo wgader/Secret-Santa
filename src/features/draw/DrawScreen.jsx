@@ -1,10 +1,11 @@
 import { AnimatePresence, animate } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Cutout } from '../../components/graphics/Cutout';
 import { Screen } from '../../components/layout/Screen';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Lettering } from '../../components/ui/Lettering';
+import { Notice } from '../../components/ui/Notice';
 import { useScreenDelay } from '../../hooks/useScreenDelay';
 import { GiverList } from './GiverList';
 import { RecapDialog } from './RecapDialog';
@@ -13,7 +14,7 @@ import { RevealDialog } from './RevealDialog';
 /**
  * Écran 3 — Tirage & révélation (parcours anti-spoiler).
  * Une seule modale à la fois : `modal` vaut null, 'reveal', 'confirmRecap',
- * 'recap' ou 'confirmRedraw'.
+ * 'recap', 'confirmRedraw' ou 'confirmReset'.
  */
 export function DrawScreen({
   guests,
@@ -22,9 +23,12 @@ export function DrawScreen({
   onReveal,
   onRedraw,
   onEditGuests,
+  onReset,
 }) {
   const [modal, setModal] = useState(null);
   const [giverId, setGiverId] = useState(null);
+  const [notice, setNotice] = useState(null);
+  const clearNotice = useCallback(() => setNotice(null), []);
   const progressRef = useRef(null);
   const enterDelay = useScreenDelay();
 
@@ -128,6 +132,15 @@ export function DrawScreen({
               Refaire le tirage
             </Button>
           </li>
+          <li>
+            <Button
+              variant="ghost"
+              onClick={() => setModal('confirmReset')}
+              className="w-full md:w-auto"
+            >
+              Nouvelle partie
+            </Button>
+          </li>
         </menu>
       </footer>
 
@@ -172,6 +185,7 @@ export function DrawScreen({
             onConfirm={() => {
               onRedraw();
               closeModal();
+              setNotice('Nouveau tirage effectué : chacun doit revoir sa carte.');
             }}
             onClose={closeModal}
           >
@@ -179,7 +193,25 @@ export function DrawScreen({
             destinataire.
           </ConfirmDialog>
         )}
+
+        {modal === 'confirmReset' && (
+          <ConfirmDialog
+            key="confirmReset"
+            kicker="Nouvelle partie"
+            title="On repart de zéro ?"
+            confirmLabel="Tout effacer"
+            onConfirm={() => {
+              closeModal();
+              onReset();
+            }}
+            onClose={closeModal}
+          >
+            La liste des invités et le tirage seront effacés de ce téléphone.
+          </ConfirmDialog>
+        )}
       </AnimatePresence>
+
+      <Notice message={notice} onDone={clearNotice} />
     </Screen>
   );
 }

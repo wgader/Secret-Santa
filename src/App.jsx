@@ -29,12 +29,13 @@ export default function App() {
   const screen = step === 'draw' && !pairs ? 'guests' : step;
 
   const navigate = (action, target) => {
+    dispatch(action);
     if (target === screen) {
+      // même écran (ex. « Nouvelle partie » depuis l'accueil) : pas de chargement
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     setNavigated(true);
-    dispatch(action);
     // On remonte en haut seulement une fois la page recouverte : sinon on voit
     // l'ancien écran sauter vers le haut avant le chargement.
     window.setTimeout(() => window.scrollTo({ top: 0 }), LOADER.in * 1000);
@@ -58,6 +59,7 @@ export default function App() {
               key="landing"
               hasSession={guests.length > 0}
               onStart={() => go(pairs ? 'draw' : 'guests')}
+              onReset={() => navigate({ type: 'reset' }, 'landing')}
             />
           )}
 
@@ -81,6 +83,7 @@ export default function App() {
               onReveal={(id) => dispatch({ type: 'markRevealed', id })}
               onRedraw={() => dispatch({ type: 'draw' })}
               onEditGuests={() => go('guests')}
+              onReset={() => navigate({ type: 'reset' }, 'landing')}
             />
           )}
         </AnimatePresence>
