@@ -89,7 +89,8 @@ src/
 ├── App.jsx                     # état global + choix de l'écran
 ├── styles/global.css           # tokens (@theme), @layer base / components, @utility
 ├── state/santaReducer.js       # toute la logique métier (actions)
-├── hooks/                      # usePersistentReducer (localStorage), useBodyScrollLock
+├── hooks/                      # usePersistentReducer (localStorage), useBodyScrollLock,
+│                               # useScreenDelay (entrée des écrans après le chargement)
 ├── lib/
 │   ├── draw.js                 # algorithme de tirage (dérangement équitable)
 │   ├── guests.js               # validation (vide, doublon casse/accents), formatage
@@ -97,8 +98,9 @@ src/
 ├── data/                       # ressorts/courbes Motion partagés, silhouettes
 ├── components/
 │   ├── ui/                     # Button, Lettering, FitText, Dialog, ConfirmDialog
-│   ├── layout/                 # SiteHeader, SiteFooter, Screen, Curtain
-│   └── graphics/               # CutoutFilter (SVG), Cutout (silhouette masquée)
+│   ├── layout/                 # SiteHeader, SiteFooter, Screen, PageLoader
+│   └── graphics/               # CutoutFilter (SVG), Cutout (silhouette masquée),
+│                               # Decor (neige, boules, étincelles, tampon — en SVG)
 └── features/
     ├── landing/                # Écran 1 : affiche HO HO HO!, vitrine, bandeau « Chut ! »
     ├── guests/                 # Écran 2 : saisie des invités
@@ -116,8 +118,14 @@ src/
 - Utilitaire `text-fit` + `@container` : les prénoms longs rétrécissent puis passent à la
   ligne au lieu de déborder (cartes, listes, récapitulatif).
 - Mobile-first : styles de base pour le téléphone, `md:` (tablette) puis `lg:` (desktop).
-- HTML sémantique uniquement (`header`, `main`, `section`, `article`, `figure`, `ol/ul`,
-  `form`, `fieldset`, `dialog`…), modales sur l'élément natif `<dialog>`.
+- HTML sémantique, sans `<div>` : `header`, `main`, `section`, `article`, `figure`,
+  `hgroup`, `menu` (groupes d'actions), `dl/dt/dd` (récapitulatif donneur → destinataire),
+  `progress` natif (avancement des révélations), `small`, `em`, `strong`, `form`,
+  `fieldset`, `dialog`… Les seuls `<span>` restants sont indispensables : une par lettre
+  animée du lettrage, les textes réservés aux lecteurs d'écran (`sr-only`) et les formes
+  purement décoratives (`aria-hidden`).
+- Flèches et points de suspension décoratifs en `::before` / `::after` avec texte
+  alternatif vide (`content: '→' / ''`) : rien de parasite n'est lu à voix haute.
 
 ## Fonctionnalités
 
@@ -127,4 +135,19 @@ src/
 - Parcours anti-spoiler : écran plein, carte à retourner, validation du tour.
 - Récapitulatif organisateur protégé par une confirmation.
 - Sauvegarde `localStorage` (liste, tirage, tours déjà révélés).
-- `prefers-reduced-motion` respecté (`MotionConfig reducedMotion="user"`).
+- `prefers-reduced-motion` respecté (`MotionConfig reducedMotion="user"` et boucles CSS
+  coupées).
+
+## Animations
+
+- **Écran de chargement** entre les pages (`PageLoader`) : un aplat bordeaux monte, un
+  cadeau rebondit sous la neige, puis l'aplat repart ; les écrans attendent sa sortie
+  pour apparaître (`useScreenDelay`).
+- **Accueil** : lettres qui tombent une à une, Père Noël qui arrive en se balançant et
+  reste pendu au premier H, cadeau qui tombe sur le O, boules de sapin suspendues, neige,
+  étincelles, tampon tournant (desktop).
+- **Invités** : étiquettes qui tombent et s'envolent à la suppression (`layout`).
+- **Tirage** : carte 3D recto/verso retournable à volonté, barre de progression animée,
+  modales en feuille montante.
+- Mobile : le filtre SVG « gouache » est retiré des grands éléments animés sur écran
+  tactile (il était recalculé à chaque image et faisait saccader les animations).
