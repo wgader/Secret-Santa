@@ -81,7 +81,7 @@ export function Vitrine() {
                 poster.surface,
               )}
             >
-              <span className="@container w-full">
+              <header className="@container w-full">
                 <Lettering
                   as="h3"
                   lines={poster.word}
@@ -90,7 +90,7 @@ export function Vitrine() {
                   delay={0.2 + index * 0.1}
                   className={cx('[--fit-max:7rem]', poster.ink)}
                 />
-              </span>
+              </header>
 
               <Cutout
                 name={poster.cutout}
