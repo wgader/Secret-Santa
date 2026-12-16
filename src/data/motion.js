@@ -14,3 +14,12 @@ export const riseIn = {
     transition: { duration: 0.7, ease: EASE_OUT, delay },
   }),
 };
+
+/**
+ * Écran de chargement entre deux pages : il recouvre (in), reste affiché (hold)
+ * le temps que l'ancien écran sorte et que le nouveau se monte, puis se retire (out).
+ */
+export const LOADER = { in: 0.45, hold: 0.85, out: 0.55 };
+
+/** Délai d'entrée des écrans : au premier affichage / après un changement de page. */
+export const SCREEN_DELAY = { first: 0.1, afterLoader: LOADER.in + LOADER.hold - 0.15 };

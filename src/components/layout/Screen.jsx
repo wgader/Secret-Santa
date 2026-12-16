@@ -1,13 +1,15 @@
 import { motion } from 'motion/react';
 import { EASE_OUT } from '../../data/motion';
+import { useScreenDelay } from '../../hooks/useScreenDelay';
 import { cx } from '../../lib/cx';
 
 /**
- * Conteneur d'un écran. Entrée après le passage du rideau (voir Curtain),
+ * Conteneur d'un écran. Entrée après l'écran de chargement (voir PageLoader),
  * sortie en fondu rapide. Rendu en <main> : un seul écran visible à la fois.
  * `contained={false}` laisse les sections gérer leur largeur (aplats pleine largeur).
  */
 export function Screen({ children, className, labelledBy, contained = true }) {
+  const delay = useScreenDelay();
   return (
     <motion.main
       aria-labelledby={labelledBy}
@@ -20,7 +22,7 @@ export function Screen({ children, className, labelledBy, contained = true }) {
       animate={{
         opacity: 1,
         y: 0,
-        transition: { duration: 0.7, ease: EASE_OUT, delay: 0.45 },
+        transition: { duration: 0.7, ease: EASE_OUT, delay },
       }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
     >
