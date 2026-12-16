@@ -7,10 +7,10 @@ import { Lettering } from '../ui/Lettering';
 export function SiteFooter() {
   return (
     <footer className="mt-auto overflow-hidden pt-16 md:pt-24">
-      <p className="shell label flex flex-wrap justify-between gap-x-6 gap-y-1 text-ink-muted">
-        <span>Santa Secret, maison fondée à Paris</span>
-        <span>Noël 2026 · zéro spoiler</span>
-      </p>
+      <ul className="shell label flex flex-wrap justify-between gap-x-6 gap-y-1 text-ink-muted">
+        <li>Santa Secret, maison fondée à Paris</li>
+        <li>Noël 2026 · zéro spoiler</li>
+      </ul>
       <Lettering
         as="p"
         lines={['Joyeux', 'Noël']}

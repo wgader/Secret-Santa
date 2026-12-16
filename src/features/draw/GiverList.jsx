@@ -7,7 +7,7 @@ import { between, hashString, seededRandom } from '../../lib/random';
  * Les prénoms des donneurs, en gros boutons. Ceux qui ont déjà vu leur
  * destinataire sont barrés mais restent cliquables (en cas d'oubli).
  */
-export function GiverList({ guests, revealed, onPick }) {
+export function GiverList({ guests, revealed, onPick, delay = 0.6 }) {
   return (
     <ul className="flex flex-col gap-3 md:grid md:grid-cols-2 lg:grid-cols-3">
       {guests.map((guest, index) => {
@@ -23,14 +23,14 @@ export function GiverList({ guests, revealed, onPick }) {
               type: 'spring',
               stiffness: 220,
               damping: 20,
-              delay: 0.6 + index * 0.07,
+              delay: delay + index * 0.07,
             }}
           >
             <motion.button
               type="button"
               onClick={() => onPick(guest.id)}
               className={cx(
-                'paper group flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors',
+                'paper group @container flex w-full items-center justify-between gap-4 px-5 py-5 text-left transition-colors',
                 index % 2 && 'paper-alt',
                 done ? 'bg-surface-sunken' : 'hover:bg-brand',
               )}
@@ -41,6 +41,8 @@ export function GiverList({ guests, revealed, onPick }) {
               }
             >
               <FitText
+                as="strong"
+                reserve="7rem"
                 className={cx(
                   done
                     ? 'text-ink-faint line-through decoration-[0.2rem]'
@@ -49,9 +51,9 @@ export function GiverList({ guests, revealed, onPick }) {
               >
                 {guest.name}
               </FitText>
-              <span className="label shrink-0 text-ink-muted group-hover:text-ink-inverse">
+              <small className="label shrink-0 text-ink-muted group-hover:text-ink-inverse">
                 {done ? 'Déjà vu' : 'C’est moi'}
-              </span>
+              </small>
             </motion.button>
           </motion.li>
         );

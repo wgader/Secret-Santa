@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 import { EASE_OUT } from '../../data/motion';
 import { cx } from '../../lib/cx';
@@ -15,7 +15,10 @@ export function Dialog({ onClose, labelledBy, variant = 'sheet', className, chil
   const ref = useRef(null);
   useBodyScrollLock();
 
-  useEffect(() => {
+  // Ouverture en layout effect : la <dialog> doit être visible AVANT que
+  // Motion lance l'animation d'entrée, sinon la feuille apparaît d'un coup
+  // (animation jouée sur un élément encore masqué) puis « saute ».
+  useLayoutEffect(() => {
     const dialog = ref.current;
     if (!dialog.open) dialog.showModal();
     return () => dialog.open && dialog.close();

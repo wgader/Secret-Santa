@@ -1,11 +1,11 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useState } from 'react';
+import { AnimatePresence, animate } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { Cutout } from '../../components/graphics/Cutout';
 import { Screen } from '../../components/layout/Screen';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Lettering } from '../../components/ui/Lettering';
-import { SPRING_SOFT } from '../../data/motion';
+import { useScreenDelay } from '../../hooks/useScreenDelay';
 import { GiverList } from './GiverList';
 import { RecapDialog } from './RecapDialog';
 import { RevealDialog } from './RevealDialog';
@@ -25,10 +25,28 @@ export function DrawScreen({
 }) {
   const [modal, setModal] = useState(null);
   const [giverId, setGiverId] = useState(null);
+  const progressRef = useRef(null);
+  const enterDelay = useScreenDelay();
 
   const byId = (id) => guests.find((guest) => guest.id === id);
   const allDone = revealed.length === guests.length;
   const closeModal = () => setModal(null);
+
+  // <progress> natif (sémantique + accessible) ; sa valeur glisse jusqu'au
+  // nouveau total plutôt que de sauter.
+  useEffect(() => {
+    const bar = progressRef.current;
+    // Sans attribut value, une <progress> est « indéterminée » : on part de 0.
+    const from = bar.hasAttribute('value') ? bar.value : 0;
+    const controls = animate(from, revealed.length, {
+      duration: 0.6,
+      ease: 'easeOut',
+      onUpdate: (value) => {
+        bar.value = value;
+      },
+    });
+    return () => controls.stop();
+  }, [revealed.length]);
 
   const pickGiver = (id) => {
     setGiverId(id);
@@ -38,14 +56,13 @@ export function DrawScreen({
   return (
     <Screen labelledBy="draw-title" className="gap-8 pb-10 md:gap-12">
       <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-        <span className="flex flex-col gap-5">
-          <Lettering
-            as="h1"
-            lines={allDone ? ['Joyeux', 'Noël !'] : ['À qui', 'le tour ?']}
-            className="text-[length:var(--text-title)] leading-[var(--text-huge--line-height)]"
-            delay={0.5}
-          />
-        </span>
+        <Lettering
+          as="h1"
+          id="draw-title"
+          lines={allDone ? ['Joyeux', 'Noël !'] : ['À qui', 'le tour ?']}
+          className="text-[length:var(--text-title)] leading-[var(--text-huge--line-height)]"
+          delay={enterDelay + 0.1}
+        />
 
         <p className="lead max-w-[24rem] text-ink-muted">
           {allDone
@@ -55,17 +72,21 @@ export function DrawScreen({
       </header>
 
       {/* Progression */}
-      <section aria-label="Progression" className="flex items-center gap-4">
-        <span className="font-display text-3xl text-brand">
+      <section aria-labelledby="progress-label" className="flex items-center gap-4">
+        <label
+          id="progress-label"
+          htmlFor="progress-bar"
+          className="font-display text-3xl text-brand"
+        >
           {revealed.length}/{guests.length}
-        </span>
-        <span className="relative h-[0.375rem] flex-1 overflow-hidden rounded-full bg-surface-sunken">
-          <motion.span
-            className="absolute inset-y-0 left-0 block rounded-full bg-brand"
-            animate={{ width: `${(revealed.length / guests.length) * 100}%` }}
-            transition={SPRING_SOFT}
-          />
-        </span>
+          <small className="sr-only"> invités ont vu leur destinataire</small>
+        </label>
+        <progress
+          ref={progressRef}
+          id="progress-bar"
+          className="progress flex-1"
+          max={guests.length}
+        />
         <AnimatePresence>
           {allDone && (
             <Cutout
@@ -80,25 +101,34 @@ export function DrawScreen({
       </section>
 
       <section aria-label="Choisissez votre prénom">
-        <GiverList guests={guests} revealed={revealed} onPick={pickGiver} />
+        <GiverList
+          guests={guests}
+          revealed={revealed}
+          onPick={pickGiver}
+          delay={enterDelay + 0.2}
+        />
       </section>
 
       <footer className="flex flex-col items-center gap-4 border-t border-line-soft pt-6 md:flex-row md:justify-between">
         <Button variant="link" onClick={() => setModal('confirmRecap')}>
           Voir le récapitulatif complet
         </Button>
-        <span className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
-          <Button variant="ghost" onClick={onEditGuests} className="w-full md:w-auto">
-            Modifier les invités
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={() => setModal('confirmRedraw')}
-            className="w-full md:w-auto"
-          >
-            Refaire le tirage
-          </Button>
-        </span>
+        <menu className="flex w-full flex-col gap-3 md:w-auto md:flex-row">
+          <li>
+            <Button variant="ghost" onClick={onEditGuests} className="w-full md:w-auto">
+              Modifier les invités
+            </Button>
+          </li>
+          <li>
+            <Button
+              variant="ghost"
+              onClick={() => setModal('confirmRedraw')}
+              className="w-full md:w-auto"
+            >
+              Refaire le tirage
+            </Button>
+          </li>
+        </menu>
       </footer>
 
       <AnimatePresence>

@@ -19,28 +19,41 @@ export function RecapDialog({ guests, pairs, onClose }) {
         </h2>
       </header>
 
-      <ol className="mt-6 max-h-[50dvh] overflow-y-auto border-t-[0.1875rem] border-line">
-        {guests.map((guest, index) => (
-          <motion.li
-            key={guest.id}
-            className="flex items-center gap-3 border-b border-line-soft py-3"
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3 + index * 0.05 }}
-          >
-            <FitText max="1.5rem" className="text-brand">
+      {/* Liste de définitions : le donneur (dt) → son destinataire (dd).
+          La <dl> est le conteneur de largeur des prénoms (2 par ligne). */}
+      <dl className="@container mt-6 grid max-h-[50dvh] grid-cols-2 overflow-y-auto border-t-[0.1875rem] border-line">
+        {guests.map((guest, index) => {
+          const appear = {
+            initial: { opacity: 0, x: -12 },
+            animate: { opacity: 1, x: 0 },
+            transition: { delay: 0.3 + index * 0.05 },
+          };
+          return [
+            <FitText
+              key={`${guest.id}-giver`}
+              as={motion.dt}
+              max="1.5rem"
+              share={2}
+              reserve="3rem"
+              className="border-b border-line-soft py-3 text-brand"
+              {...appear}
+            >
               {guest.name}
-            </FitText>
-            <span aria-hidden="true" className="font-display text-xl text-ink-faint">
-              →
-            </span>
-            <span className="sr-only">offre à</span>
-            <FitText max="1.5rem" className="text-right text-accent">
+            </FitText>,
+            <FitText
+              key={`${guest.id}-receiver`}
+              as={motion.dd}
+              max="1.5rem"
+              share={2}
+              reserve="3rem"
+              className="flex items-center justify-between gap-3 border-b border-line-soft py-3 text-right arrow-before text-accent"
+              {...appear}
+            >
               {nameOf(pairs[guest.id])}
-            </FitText>
-          </motion.li>
-        ))}
-      </ol>
+            </FitText>,
+          ];
+        })}
+      </dl>
 
       <footer className="mt-8">
         <Button onClick={onClose} className="w-full">

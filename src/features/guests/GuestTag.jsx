@@ -18,7 +18,7 @@ export function GuestTag({ guest, index, onRemove, ref }) {
       ref={ref}
       layout
       className={cx(
-        'paper flex items-center justify-between gap-3 py-3 pr-2 pl-5',
+        'paper @container flex items-center justify-between gap-3 py-3 pr-2 pl-5',
         index % 2 && 'paper-alt',
       )}
       initial={{ opacity: 0, y: -30, rotate: tilt * 4, scale: 0.9 }}
@@ -26,7 +26,8 @@ export function GuestTag({ guest, index, onRemove, ref }) {
       exit={{ opacity: 0, x: 60, rotate: 14, scale: 0.8, transition: { duration: 0.3 } }}
       transition={SPRING_SOFT}
     >
-      <FitText max="1.875rem" className="text-brand">
+      {/* 3.5rem réservés au bouton « retirer » à droite */}
+      <FitText max="1.875rem" reserve="3.5rem" className="text-brand">
         {guest.name}
       </FitText>
 

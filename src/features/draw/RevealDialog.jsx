@@ -23,26 +23,25 @@ export function RevealDialog({ giver, receiver, onDone, onCancel }) {
     <Dialog
       variant="fullscreen"
       onClose={close}
-      labelledBy="reveal-title"
+      labelledBy="reveal-kicker reveal-title"
       className="overflow-y-auto bg-brand grain text-ink-inverse"
     >
       <section className="shell flex min-h-full flex-col justify-between gap-8 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] md:py-10">
         <header className="flex items-start justify-between gap-4">
-          <span className="flex min-w-0 flex-1 flex-col gap-2">
-            <span className="label text-ink-faint">Au tour de</span>
-            <span className="@container w-full max-w-[28rem]">
-              <Lettering
-                as="h2"
-                lines={giver.name}
-                fit
-                wobble={0.8}
-                className="text-ink-inverse [--fit-max:3.5rem]"
-              />
-            </span>
-            <span id="reveal-title" className="sr-only">
-              Révélation pour {giver.name}
-            </span>
-          </span>
+          {/* <hgroup> : surtitre + titre ; sert aussi de conteneur au prénom « fit » */}
+          <hgroup className="@container flex min-w-0 flex-1 flex-col gap-2 md:max-w-[28rem]">
+            <p id="reveal-kicker" className="label text-ink-faint">
+              Au tour de
+            </p>
+            <Lettering
+              as="h2"
+              id="reveal-title"
+              lines={giver.name}
+              fit
+              wobble={0.8}
+              className="text-ink-inverse [--fit-max:3.5rem]"
+            />
+          </hgroup>
           {!seen && (
             <Button
               variant="link"
@@ -64,37 +63,37 @@ export function RevealDialog({ giver, receiver, onDone, onCancel }) {
           }}
         />
 
-        <footer className="flex flex-col items-center gap-4 text-center">
-          <AnimatePresence mode="wait" initial={false}>
-            {seen ? (
-              <motion.span
-                key="after"
-                className="flex w-full flex-col items-center gap-4"
-                variants={riseIn}
-                initial="hidden"
-                animate="visible"
-                exit={{ opacity: 0 }}
-                custom={0.9}
-              >
-                <p className="max-w-[22rem] text-ink-faint">
-                  Gardez-le pour vous, refermez, puis passez le téléphone.
-                </p>
-                <Button variant="inverse" onClick={close} className="w-full md:w-auto">
-                  C’est noté, je referme
-                </Button>
-              </motion.span>
-            ) : (
-              <motion.p
-                key="before"
-                className="max-w-[22rem] text-ink-faint"
-                exit={{ opacity: 0 }}
-              >
+        <AnimatePresence mode="wait" initial={false}>
+          {seen ? (
+            <motion.footer
+              key="after"
+              className="flex w-full flex-col items-center gap-4 text-center"
+              variants={riseIn}
+              initial="hidden"
+              animate="visible"
+              exit={{ opacity: 0 }}
+              custom={0.9}
+            >
+              <p className="max-w-[22rem] text-ink-faint">
+                Gardez-le pour vous, refermez, puis passez le téléphone.
+              </p>
+              <Button variant="inverse" onClick={close} className="w-full md:w-auto">
+                C’est noté, je referme
+              </Button>
+            </motion.footer>
+          ) : (
+            <motion.footer
+              key="before"
+              className="flex flex-col items-center text-center"
+              exit={{ opacity: 0 }}
+            >
+              <p className="max-w-[22rem] text-ink-faint">
                 Personne ne regarde par-dessus votre épaule&nbsp;? Alors retournez la
                 carte.
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </footer>
+              </p>
+            </motion.footer>
+          )}
+        </AnimatePresence>
       </section>
     </Dialog>
   );

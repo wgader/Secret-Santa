@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { SPRING_BOUNCY } from '../../data/motion';
 import { cx } from '../../lib/cx';
 import { between, hashString, seededRandom } from '../../lib/random';
@@ -33,7 +33,10 @@ const splitLong = (text, maxChars) => {
  * rotation / étirement (stables grâce au hasard seedé), tombe en place avec
  * un ressort, et se tasse quand on la touche.
  *
- * @param {'h1'|'h2'|'h3'|'p'|'span'} as   balise sémantique rendue
+ * Les <span> sont ici indispensables : une par lettre (animée seule) et une
+ * par ligne, toutes masquées aux lecteurs d'écran (le texte est lu via aria-label).
+ *
+ * @param {'h1'|'h2'|'h3'|'p'|'strong'} as balise sémantique rendue
  * @param {string|string[]} lines           une ligne par entrée du tableau
  * @param {number} wobble                   intensité de la déformation (0 → 1.5)
  * @param {boolean} fit                     taille calculée selon la largeur du
@@ -42,6 +45,7 @@ const splitLong = (text, maxChars) => {
  */
 export function Lettering({
   as: Tag = 'h1',
+  id,
   lines,
   wobble = 1,
   delay = 0,
@@ -73,6 +77,7 @@ export function Lettering({
 
   return (
     <Tag
+      id={id}
       aria-label={label}
       className={cx('lettering', fit && 'text-fit', className)}
       style={fit ? { '--chars': Math.max(longest, 4) } : undefined}
@@ -87,7 +92,7 @@ export function Lettering({
             const shape = shapes[rowIndex][charIndex];
             const order = letterIndex++;
 
-            if (char === ' ') return <span key={charIndex}>&nbsp;</span>;
+            if (char === ' ') return <Fragment key={charIndex}>{'\u00a0'}</Fragment>;
 
             const hidden = {
               ...shape,

@@ -55,7 +55,7 @@ export function GuestForm({ guests, onAdd }) {
           aria-invalid={Boolean(error)}
           aria-describedby={errorId}
         />
-        <Button type="submit" className="shrink-0 px-5" aria-label="Ajouter l’invité">
+        <Button type="submit" className="shrink-0 px-5">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5">
             <path
               d="M12 4.5v15M4.5 12h15"
@@ -64,7 +64,7 @@ export function GuestForm({ guests, onAdd }) {
               strokeLinecap="round"
             />
           </svg>
-          <span className="hidden md:inline">Ajouter</span>
+          Ajouter
         </Button>
       </fieldset>
 

@@ -19,19 +19,16 @@ export function SiteHeader({ step, onHome }) {
         type="button"
         onClick={onHome}
         aria-label="Santa Secret, revenir à l’accueil"
-        className="flex flex-col items-start [border-radius:var(--radius-cut)] bg-brand px-3 pt-2 pb-1.5 text-ink-inverse [filter:url(#cutout-soft)] md:px-4"
+        className="block [border-radius:var(--radius-cut)] bg-brand px-3 pt-2 pb-1.5 text-left font-display text-xl leading-[0.85] text-ink-faint uppercase [filter:url(#cutout-soft)] first-line:text-ink-inverse md:px-4 md:text-2xl"
         initial={{ y: -80, rotate: -20 }}
         animate={{ y: 0, rotate: -4 }}
         whileHover={{ rotate: 3, scale: 1.05 }}
         whileTap={{ scale: 0.92 }}
         transition={SPRING_BOUNCY}
       >
-        <span className="font-display text-xl leading-[0.85] uppercase md:text-2xl">
-          Santa
-        </span>
-        <span className="font-display text-xl leading-[0.85] text-ink-faint uppercase md:text-2xl">
-          Secret
-        </span>
+        Santa
+        <br />
+        Secret
       </motion.button>
 
       <nav aria-label="Étapes">
@@ -39,29 +36,24 @@ export function SiteHeader({ step, onHome }) {
           {HO.map((word, index) => {
             const reached = index <= current;
             return (
-              <li
-                key={word + index}
+              <motion.li
+                // la clé change quand l'étape est atteinte → le HO resaute
+                key={`${word}-${index}-${reached ? 'on' : 'off'}`}
                 aria-current={index === current ? 'step' : undefined}
-                className="lettering text-2xl leading-none md:text-4xl"
+                className={cx(
+                  'lettering inline-block text-2xl leading-none md:text-4xl',
+                  reached ? 'text-brand' : 'text-ink-faint',
+                )}
+                initial={reached ? { y: -14, rotate: -12, scale: 0.6 } : false}
+                animate={{ y: 0, rotate: index % 2 ? 4 : -3, scale: 1 }}
+                transition={{ ...SPRING_BOUNCY, delay: 0.3 + index * 0.08 }}
               >
+                {/* seul span gardé : le libellé lu par les lecteurs d'écran */}
                 <span className="sr-only">
-                  Étape {index + 1} : {STEP_LABELS[STEPS[index]]}
+                  Étape {index + 1} ({STEP_LABELS[STEPS[index]]}) :{' '}
                 </span>
-                <motion.span
-                  // la clé change quand l'étape est atteinte → le HO resaute
-                  key={reached ? 'on' : 'off'}
-                  aria-hidden="true"
-                  className={cx(
-                    'inline-block',
-                    reached ? 'text-brand' : 'text-ink-faint',
-                  )}
-                  initial={reached ? { y: -14, rotate: -12, scale: 0.6 } : false}
-                  animate={{ y: 0, rotate: index % 2 ? 4 : -3, scale: 1 }}
-                  transition={{ ...SPRING_BOUNCY, delay: 0.3 + index * 0.08 }}
-                >
-                  {word}
-                </motion.span>
-              </li>
+                {word}
+              </motion.li>
             );
           })}
         </ol>
